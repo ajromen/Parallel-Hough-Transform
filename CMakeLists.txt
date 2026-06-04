@@ -7,12 +7,19 @@ find_package(TBB REQUIRED)
 file(GLOB_RECURSE SOURCES src/*.cpp)
 add_executable(Parallel-Hough-Transform ${SOURCES}
         include/Options.h
-        src/Options.cpp)
+        src/Options.cpp
+        include/Image.h
+        include/GrayscaleConverter.h
+        src/Image.cpp
+        src/GrayscaleConverter.cpp
+        include/MarkdownReport.h
+        src/MarkdownReport.cpp)
 
 target_include_directories(Parallel-Hough-Transform
         PRIVATE
         ${PROJECT_SOURCE_DIR}/include
         ${PROJECT_SOURCE_DIR}/external/CLI11/include
+        ${PROJECT_SOURCE_DIR}/external/stb
 )
 
 target_link_libraries(Parallel-Hough-Transform PRIVATE TBB::tbb)
