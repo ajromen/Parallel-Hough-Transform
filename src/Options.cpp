@@ -19,6 +19,7 @@ Options Options::parse_options(int argc, char **argv) {
     app.add_option("--input-image", opt.input_image, "Input image file");
 
     app.add_option("--output-folder", opt.output_folder, "Output result folder");
+    app.add_option("--threshold", opt.threshold, "Prag za detekciju ivica (0-255)")->default_val(100);
 
     // salje exception ako je npr unet 'abc' za int
     try {
@@ -33,7 +34,7 @@ Options Options::parse_options(int argc, char **argv) {
 
     //kreiraj out folder
     std::filesystem::create_directories(opt.output_folder);
-    opt.output_folder   = std::filesystem::absolute(opt.output_folder).string();
+    opt.output_folder = std::filesystem::absolute(opt.output_folder).string();
 
 
     // proveravanje postojanja fajlova

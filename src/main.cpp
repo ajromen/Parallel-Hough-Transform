@@ -2,6 +2,8 @@
 #include <fstream>
 #include <chrono>
 #include <string>
+
+#include "EdgeDetector.h"
 #include "Options.h"
 #include "Image.h"
 #include "GrayscaleConverter.h"
@@ -26,15 +28,20 @@ int main(int argc, char **argv) {
 
     //  Grayscale
     Image gray_serial, gray_parallel;
-
-    double t_gray_serial = measure([&] { gray_serial = GrayscaleConverter::convert(src); });
+    double t_gray_serial   = measure([&] { gray_serial   = GrayscaleConverter::convert(src); });
     double t_gray_parallel = measure([&] { gray_parallel = GrayscaleConverter::convert_parallel(src); });
-
     gray_serial.SaveToFile(opt.output_folder + "/grayscale_serial.png");
     gray_parallel.SaveToFile(opt.output_folder + "/grayscale_parallel.png");
 
+    //  Detekcija ivica
+    Image edges_serial, edges_parallel;
+    double t_edges_serial   = measure([&] { edges_serial   = EdgeDetector::detect(gray_parallel, opt.threshold); });
+    double t_edges_parallel = measure([&] { edges_parallel = EdgeDetector::detect_parallel(gray_parallel, opt.threshold); });
+    edges_serial.SaveToFile(opt.output_folder + "/edges_serial.png");
+    edges_parallel.SaveToFile(opt.output_folder + "/edges_parallel.png");
 
-    // Markdown
+
+    //  Markdown izvestaj
     MarkdownReport report;
     report.addHeader("Parallel Hough Transform", 1);
     report.addTableOfContents({
@@ -43,6 +50,7 @@ int main(int argc, char **argv) {
         "Hough transformacija",
         "Detekcija linija"
     });
+
     report.addHeader("Grayscale konverzija", 2);
     report.addHeader("Slike", 3);
     report.addImage("Originalna slika", "src.png");
@@ -50,13 +58,31 @@ int main(int argc, char **argv) {
     report.addHeader("Vremena", 3);
     report.addTable(
         {"Serijski (ms)", "Paralelno (ms)", "Ubrzanje"},
+        {{ std::to_string(t_gray_serial), std::to_string(t_gray_parallel),
+           std::to_string(t_gray_serial / t_gray_parallel) + "x" }}
+    );
+
+    report.addHeader("Detekcija ivica", 2);
+    report.addHeader("Slike", 3);
+    report.addImage("Ivice", "edges_serial.png");
+    report.addHeader("Vremena", 3);
+    report.addTable(
+        {"Serijski (ms)", "Paralelno (ms)", "Ubrzanje"},
+        {{ std::to_string(t_edges_serial), std::to_string(t_edges_parallel),
+           std::to_string(t_edges_serial / t_edges_parallel) + "x" }}
+    );
+
+
+    report.addHeader("Ukupno", 2);
+    report.addTable(
+        {"Faza", "Serijski (ms)", "Paralelno (ms)", "Ubrzanje"},
         {
-            {
-                std::to_string(t_gray_serial), std::to_string(t_gray_parallel),
-                std::to_string(t_gray_serial / t_gray_parallel) + "x"
-            },
+            { "Ucitavanje",          std::to_string(t_load), "-", "-" },
+            { "Grayscale",           std::to_string(t_gray_serial),  std::to_string(t_gray_parallel),  std::to_string(t_gray_serial  / t_gray_parallel)  + "x" },
+            { "Detekcija ivica",     std::to_string(t_edges_serial), std::to_string(t_edges_parallel), std::to_string(t_edges_serial / t_edges_parallel) + "x" },
         }
     );
+
     report.saveToFile(opt.output_folder + "/report.md");
     std::cout << "Gotovo. Rezultati: " << opt.output_folder << "/report.md\n";
     return 0;

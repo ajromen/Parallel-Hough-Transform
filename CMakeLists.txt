@@ -13,7 +13,9 @@ add_executable(Parallel-Hough-Transform ${SOURCES}
         src/Image.cpp
         src/GrayscaleConverter.cpp
         include/MarkdownReport.h
-        src/MarkdownReport.cpp)
+        src/MarkdownReport.cpp
+        include/EdgeDetector.h
+        src/EdgeDetector.cpp)
 
 target_include_directories(Parallel-Hough-Transform
         PRIVATE
