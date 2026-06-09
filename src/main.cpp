@@ -7,6 +7,7 @@
 #include "Options.h"
 #include "Image.h"
 #include "GrayscaleConverter.h"
+#include "HoughTransform.h"
 #include "MarkdownReport.h"
 
 using ms = std::chrono::duration<double, std::milli>;
@@ -40,6 +41,10 @@ int main(int argc, char **argv) {
     edges_serial.SaveToFile(opt.output_folder + "/edges_serial.png");
     edges_parallel.SaveToFile(opt.output_folder + "/edges_parallel.png");
 
+    // Hough transformacija
+    HoughTransform ht_serial, ht_parallel;
+    double t_hough_serial   = measure([&] { ht_serial.compute(edges_parallel); });
+    double t_hough_parallel = measure([&] { ht_parallel.compute_parallel(edges_parallel); });
 
     //  Markdown izvestaj
     MarkdownReport report;
@@ -72,14 +77,22 @@ int main(int argc, char **argv) {
            std::to_string(t_edges_serial / t_edges_parallel) + "x" }}
     );
 
+    report.addHeader("Hough transformacija", 2);
+    report.addHeader("Vremena", 3);
+    report.addTable(
+        {"Serijski (ms)", "Paralelno (ms)", "Ubrzanje"},
+        {{ std::to_string(t_hough_serial), std::to_string(t_hough_parallel),
+           std::to_string(t_hough_serial / t_hough_parallel) + "x" }}
+    );
 
     report.addHeader("Ukupno", 2);
     report.addTable(
         {"Faza", "Serijski (ms)", "Paralelno (ms)", "Ubrzanje"},
         {
-            { "Ucitavanje",          std::to_string(t_load), "-", "-" },
-            { "Grayscale",           std::to_string(t_gray_serial),  std::to_string(t_gray_parallel),  std::to_string(t_gray_serial  / t_gray_parallel)  + "x" },
-            { "Detekcija ivica",     std::to_string(t_edges_serial), std::to_string(t_edges_parallel), std::to_string(t_edges_serial / t_edges_parallel) + "x" },
+            { "Ucitavanje",           std::to_string(t_load),          "-",                              "-"                                                    },
+            { "Grayscale",            std::to_string(t_gray_serial),   std::to_string(t_gray_parallel),  std::to_string(t_gray_serial  / t_gray_parallel)  + "x" },
+            { "Detekcija ivica",      std::to_string(t_edges_serial),  std::to_string(t_edges_parallel), std::to_string(t_edges_serial / t_edges_parallel) + "x" },
+            { "Hough transformacija", std::to_string(t_hough_serial),  std::to_string(t_hough_parallel), std::to_string(t_hough_serial / t_hough_parallel) + "x" },
         }
     );
 
