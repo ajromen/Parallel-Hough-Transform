@@ -2,6 +2,7 @@
 #include <cmath>
 #include <oneapi/tbb/parallel_for.h>
 #include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/concurrent_vector.h>
 
 HoughTransform::HoughTransform() : rho_max(0), theta_steps(180) {}
 
@@ -49,4 +50,65 @@ void HoughTransform::compute_parallel(const Image& edges) {
             }
         }
     });
+}
+
+
+bool HoughTransform::is_local_max(int r, int t, int val, int window) const {
+    int bins = rho_bins();
+
+    for (int dr = -window; dr <= window; dr++) {
+        for (int dt = -window; dt <= window; dt++) {
+            if (dr == 0 && dt == 0)
+                continue;
+
+            int rr = r + dr;
+            int tt = t + dt;
+            if (rr < 0 || rr >= bins || tt < 0 || tt >= theta_steps)
+                continue;
+
+            if (accumulator[acc_idx(rr, tt)].load(std::memory_order_relaxed) > val)
+                return false;
+        }
+    }
+
+    return true;
+}
+
+
+std::vector<HoughTransform::DetectedLine> HoughTransform::detect_lines(int vote_threshold, int window) const {
+    std::vector<DetectedLine> lines;
+    int bins = rho_bins();
+
+    for (int r = 0; r < bins; r++) {
+        for (int t = 0; t < theta_steps; t++) {
+            int val = accumulator[acc_idx(r, t)].load(std::memory_order_relaxed);
+            if (val <= vote_threshold)
+                continue;
+
+            if (is_local_max(r, t, val, window))
+                lines.push_back({r - rho_max, t, val});
+        }
+    }
+
+    return lines;
+}
+
+std::vector<HoughTransform::DetectedLine> HoughTransform::detect_lines_parallel(int vote_threshold, int window) const {
+    int bins = rho_bins();
+    tbb::concurrent_vector<DetectedLine> found;
+
+    tbb::parallel_for(tbb::blocked_range<int>(0, bins), [&](const tbb::blocked_range<int>& range) {
+        for (int r = range.begin(); r < range.end(); r++) {
+            for (int t = 0; t < theta_steps; t++) {
+                int val = accumulator[acc_idx(r, t)].load(std::memory_order_relaxed);
+                if (val <= vote_threshold)
+                    continue;
+
+                if (is_local_max(r, t, val, window))
+                    found.push_back({r - rho_max, t, val});
+            }
+        }
+    });
+
+    return std::vector<DetectedLine>(found.begin(), found.end());
 }
