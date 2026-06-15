@@ -3,6 +3,16 @@
 
 namespace {
 
+    /**
+     * Postavlja jedan piksel na slici u zeljenu boju
+     *
+     * @param img slika za izmenu
+     * @param x
+     * @param y
+     * @param r crvena
+     * @param g zelena
+     * @param b plava
+     */
     void setPixel(Image &img, int x, int y, uint8_t r, uint8_t g, uint8_t b) {
         if (x < 0 || x >= img.width || y < 0 || y >= img.height)
             return;

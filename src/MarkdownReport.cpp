@@ -16,6 +16,11 @@ void MarkdownReport::addImage(const std::string &alt, const std::string &path) {
     content << "![" << alt << "](" << path << ")\n\n";
 }
 
+std::string MarkdownReport::returnImageLink(const std::string &alt, const std::string &path) {
+    return "![" + alt + "](" + path + ")";
+}
+
+
 void MarkdownReport::addTable(const std::vector<std::string> &headers,
                               const std::vector<std::vector<std::string> > &rows) {
     content << "| ";
@@ -44,7 +49,7 @@ void MarkdownReport::saveToFile(const std::string &path) const {
     f << content.str();
 }
 
-void MarkdownReport::addTableOfContents(const std::vector<std::string>& sections) {
+void MarkdownReport::addTableOfContents(const std::vector<std::string> &sections) {
     content << "## Sadržaj\n\n";
     for (size_t i = 0; i < sections.size(); i++) {
         // markdown link — mala slova, razmaci postaju -

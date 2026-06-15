@@ -18,7 +18,9 @@ add_executable(Parallel-Hough-Transform ${SOURCES}
         src/EdgeDetector.cpp
         include/HoughTransform.h
         src/HoughTransform.cpp
-        include/LineDrawer.h)
+        include/LineDrawer.h
+        include/HoughVisualizer.h
+        src/HoughVisualizer.cpp)
 
 target_include_directories(Parallel-Hough-Transform
         PRIVATE

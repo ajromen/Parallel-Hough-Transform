@@ -11,6 +11,8 @@ public:
 
     void addImage(const std::string &alt, const std::string &path);
 
+    std::string returnImageLink(const std::string &alt, const std::string &path);
+
     void addTable(const std::vector<std::string> &headers,
                   const std::vector<std::vector<std::string> > &rows);
 
