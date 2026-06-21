@@ -6,6 +6,12 @@
 
 HoughTransform::HoughTransform() : rho_max(0), theta_steps(180) {}
 
+/**
+ *  Inicijalizuje akumulator i rho za transformaciju
+ *
+ * @param width sirina slike
+ * @param height visina slike
+ */
 void HoughTransform::init(int width, int height) {
     rho_max = static_cast<int>(std::sqrt(width * width + height * height));
     int rho_bins = 2 * rho_max;
@@ -16,6 +22,11 @@ void HoughTransform::init(int width, int height) {
     }
 }
 
+/**
+ *  Izracunava Hough Transformaciju
+ *
+ * @param edges crno-bela slika sa detektovanim ivicama
+ */
 void HoughTransform::compute(const Image& edges) {
     init(edges.width, edges.height);
 
@@ -33,6 +44,11 @@ void HoughTransform::compute(const Image& edges) {
     }
 }
 
+/**
+ *  Paralelno izracunava Hough Transformaciju
+ *
+ * @param edges crno-bela slika sa detektovanim ivicama
+ */
 void HoughTransform::compute_parallel(const Image& edges) {
     init(edges.width, edges.height);
 
@@ -53,6 +69,15 @@ void HoughTransform::compute_parallel(const Image& edges) {
 }
 
 
+/**
+ * Proverava da li je lokalni maksimum
+ *
+ * @param r
+ * @param t
+ * @param val
+ * @param window
+ * @return
+ */
 bool HoughTransform::is_local_max(int r, int t, int val, int window) const {
     int bins = rho_bins();
 

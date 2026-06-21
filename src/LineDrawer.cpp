@@ -29,6 +29,14 @@ namespace {
 }
 
 
+/**
+ *  Na ulaznu sliku iscrtava zadate linije hogh transformacije
+ *
+ * @param src ulazna slika
+ * @param lines detektovane linije iz hough transformacije
+ * @param theta_steps korak
+ * @return slika sa iscrtanim linijama
+ */
 Image LineDrawer::draw(const Image &src, const std::vector<HoughTransform::DetectedLine> &lines, int theta_steps) {
     Image result = src; // pravi kopiju ulazne slike
 

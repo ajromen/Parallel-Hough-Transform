@@ -4,6 +4,7 @@
 
 
 /**
+ *  Kreira sliku akumulatorskog prostora
  *
  * @param hough transformacija za kreiranje slike
  * @return sliku vizualizacije

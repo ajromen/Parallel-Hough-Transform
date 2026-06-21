@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 void MarkdownReport::addHeader(const std::string &text, int level) {
-    std::string prefix(std::clamp(level, 1, 6), '#');
+    std::string prefix(level, '#');
     content << prefix << " " << text << "\n\n";
 }
 
@@ -30,7 +30,7 @@ void MarkdownReport::addTable(const std::vector<std::string> &headers,
 
     content << "| ";
     for (size_t i = 0; i < headers.size(); i++)
-        content << "--- | ";
+        content << "- | ";
     content << "\n";
 
     for (const auto &row: rows) {
@@ -52,7 +52,6 @@ void MarkdownReport::saveToFile(const std::string &path) const {
 void MarkdownReport::addTableOfContents(const std::vector<std::string> &sections) {
     content << "## Sadržaj\n\n";
     for (size_t i = 0; i < sections.size(); i++) {
-        // markdown link — mala slova, razmaci postaju -
         std::string link = sections[i];
         std::transform(link.begin(), link.end(), link.begin(), ::tolower);
         std::replace(link.begin(), link.end(), ' ', '-');

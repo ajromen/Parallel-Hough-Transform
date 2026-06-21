@@ -2,6 +2,8 @@
 #include <fstream>
 #include <chrono>
 #include <string>
+#include <thread>
+#include <oneapi/tbb/info.h>
 
 #include "EdgeDetector.h"
 #include "Options.h"
@@ -70,6 +72,7 @@ int main(int argc, char **argv) {
     MarkdownReport report;
     report.addHeader("Parallel Hough Transform", 1);
     report.addTableOfContents({
+        "Parametri i informacije",
         "Grayscale konverzija",
         "Detekcija ivica",
         "Hough transformacija",
@@ -77,6 +80,21 @@ int main(int argc, char **argv) {
         "Detekcija linija",
         "Rezultati"
     });
+
+    report.addHeader("Parametri i informacije", 2);
+
+    report.addTable(
+        {"Parametar", "Vrednost"},
+        {
+            {"Ulazna slika", opt.input_image},
+            {"Izlazni folder", opt.output_folder},
+            {"Prag za ivice", std::to_string(opt.threshold)},
+            {"Hough prag", std::to_string(opt.hough_threshold)},
+            {"Hough prozor", std::to_string(opt.hough_window)},
+            {"TBB niti", std::to_string(tbb::info::default_concurrency())},
+            {"Hardverske niti", std::to_string(std::thread::hardware_concurrency())}
+        }
+    );
 
     report.addHeader("Grayscale konverzija", 2);
     report.addHeader("Slike", 3);
