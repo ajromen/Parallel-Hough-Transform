@@ -20,8 +20,12 @@ Options Options::parse_options(int argc, char **argv) {
 
     app.add_option("--output-folder", opt.output_folder, "Output result folder");
     app.add_option("--threshold", opt.threshold, "Prag za detekciju ivica (0-255)")->default_val(100);
-    app.add_option("--hough-threshold", opt.hough_threshold, "Prag broja glasova za detekciju linija")->default_val(100);
-    app.add_option("--hough-window", opt.hough_window, "Poluprecnik prozora za nemaksimalnu supresiju linija")->default_val(5);
+    app.add_option("--hough-threshold", opt.hough_threshold, "Prag broja glasova za detekciju linija")->
+            default_val(100);
+    app.add_option("--hough-window", opt.hough_window, "Poluprecnik prozora za nemaksimalnu supresiju linija")->
+            default_val(5);
+    app.add_option("--operator-type", opt.operator_type, "Tip operatora za detekciju ivica (sobel/prewitt/canny)")->
+            default_val("sobel");
 
     // salje exception ako je npr unet 'abc' za int
     try {
@@ -45,8 +49,12 @@ Options Options::parse_options(int argc, char **argv) {
         throw std::runtime_error("Image file not found: " + opt.input_image);
     }
 
-    if (!std::filesystem::is_empty(opt.output_folder)) {
-        throw std::runtime_error("Output directory is not empty: " + opt.output_folder);
+    // if (!std::filesystem::is_empty(opt.output_folder)) {
+    //     throw std::runtime_error("Output directory is not empty: " + opt.output_folder);
+    // }
+
+    if (opt.operator_type != "sobel" && opt.operator_type != "prewitt" && opt.operator_type != "canny") {
+        throw std::runtime_error("Unsuported edge detection operator: " + opt.operator_type);
     }
 
     return opt;

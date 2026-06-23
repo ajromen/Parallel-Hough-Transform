@@ -11,5 +11,6 @@ public:
     int threshold;
     int hough_threshold;
     int hough_window;
+    std::string operator_type = "sobel";
     static Options parse_options(int argc, char **argv);
 };

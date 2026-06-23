@@ -40,9 +40,9 @@ int main(int argc, char **argv) {
 
     //  Detekcija ivica
     Image edges_serial, edges_parallel;
-    double t_edges_serial = measure([&] { edges_serial = EdgeDetector::detect(gray_parallel, opt.threshold); });
+    double t_edges_serial = measure([&] { edges_serial = EdgeDetector::detect(gray_parallel, opt.threshold, opt.operator_type); });
     double t_edges_parallel = measure([&] {
-        edges_parallel = EdgeDetector::detect_parallel(gray_parallel, opt.threshold);
+        edges_parallel = EdgeDetector::detect_parallel(gray_parallel, opt.threshold, opt.operator_type);
     });
     edges_serial.SaveToFile(opt.output_folder + "/edges_serial.png");
     edges_parallel.SaveToFile(opt.output_folder + "/edges_parallel.png");
@@ -91,6 +91,7 @@ int main(int argc, char **argv) {
             {"Prag za ivice", std::to_string(opt.threshold)},
             {"Hough prag", std::to_string(opt.hough_threshold)},
             {"Hough prozor", std::to_string(opt.hough_window)},
+            {"Vrsta operatora", opt.operator_type},
             {"TBB niti", std::to_string(tbb::info::default_concurrency())},
             {"Hardverske niti", std::to_string(std::thread::hardware_concurrency())}
         }
