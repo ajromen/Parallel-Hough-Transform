@@ -60,4 +60,6 @@ Image EdgeDetector::detect_parallel(const Image &src, int threshold) {
     });
 
     return result;
+
 }
+
